@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>GoHelp – Jasa Bersih-Bersih Kost & Rumah</title>
+<link rel="icon" type="image/png" href="gohlep.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<script>
+var NOMOR_WA = "6287765502369";              // ganti dengan nomor WhatsApp Anda
+var URL_SHEET = "https://script.google.com/macros/s/AKfycbzuXV76Zyuw2p07kBrRoJ5V3V_GNEomL_oyoVUMOZAcmZhVBeLjAftfkdHe1nY4K6flVA/exec"; // URL /exec dari Apps Script
+
+function val(id) {
+  var el = document.getElementById(id);
+  return el ? el.value.trim() : "";
+}
+
+var inputTanggal = document.getElementById("tanggal");
+if (inputTanggal) {
+  var hariIni = new Date();
+  hariIni.setMinutes(hariIni.getMinutes() - hariIni.getTimezoneOffset());
+  inputTanggal.min = hariIni.toISOString().split("T")[0];
+}
+
+function pilih(layanan) {
+  var el = document.getElementById("layanan-sel");
+  if (el) el.value = layanan;
+}
+
+function tampilkanHasil(teks, linkWA) {
+  var box = document.getElementById("hasil");
+  if (!box) { window.open(linkWA, "_blank"); return; }
+  box.innerHTML = "";
+  var p = document.createElement("p");
+  p.textContent = teks;
+  box.appendChild(p);
+  var a = document.createElement("a");
+  a.className = "btn small";
+  a.href = linkWA;
+  a.target = "_blank";
+  a.textContent = "Konfirmasi via WhatsApp";
+  box.appendChild(a);
+  box.hidden = false;
+}
+
+async function kirim() {
+  if (val("website")) return;
+
+  var d = {
+    nama: val("nama"), hp: val("hp"), layanan: val("layanan-sel"),
+    alamat: val("alamat"), tanggal: val("tanggal"), jam: val("jam"),
+    jumlah: val("jumlah"), cat: val("cat")
+  };
+
+  if (!d.nama || !d.hp || !d.alamat) {
+    alert("Mohon lengkapi nama, no. HP, dan alamat.");
+    return;
+  }
+
+  var jadwal = d.tanggal
+    ? new Date(d.tanggal + "T00:00:00").toLocaleDateString("id-ID", {
+        weekday: "long", day: "numeric", month: "long", year: "numeric"
+      }) + ", pukul " + d.jam
+    : "belum ditentukan";
+
+  var pesanWA =
+    "Halo GoHelp, saya ingin memesan jasa.\n\n" +
+    "Nama: " + d.nama + "\n" +
+    "No. HP: " + d.hp + "\n" +
+    "Layanan: " + d.layanan + "\n" +
+    "Alamat: " + d.alamat + "\n" +
+    "Jadwal: " + jadwal +
+    (d.jumlah ? "\nJumlah kamar: " + d.jumlah : "") +
+    (d.cat ? "\nCatatan: " + d.cat : "");
+  var linkWA = "https://wa.me/" + NOMOR_WA + "?text=" + encodeURIComponent(pesanWA);
+
+  if (URL_SHEET.indexOf("https://script.google.com") !== 0) {
+    window.open(linkWA, "_blank");
+    return;
+  }
+
+  var btn = document.getElementById("btn-kirim");
+  if (btn) { btn.disabled = true; btn.textContent = "Mengirim..."; }
+
+  try {
+    await fetch(URL_SHEET, {
+      method: "POST",
+      mode: "no-cors",
+      body: new URLSearchParams(d)
+    });
+    tampilkanHasil("Terima kasih " + d.nama + "! Pesanan Anda sudah kami terima. Kami akan segera menghubungi Anda.", linkWA);
+    var f = document.getElementById("f");
+    if (f) f.reset();
+  } catch (err) {
+    tampilkanHasil("Pesanan belum terkirim. Silakan kirim lewat WhatsApp.", linkWA);
+  } finally {
+    if (btn) { btn.disabled = false; btn.textContent = "Kirim Pesanan"; }
+  }
+}
+</script>
+<body>
+<div class="wrap">
+
+<header>
+  <a href="#" class="logo"><img src="gohlep.png" alt="Logo GoHelp" style="height: 140px;"></a>
+  <nav>
+    <a href="#layanan">Layanan</a>
+    <a href="#pesan">Pesan</a>
+  </nav>
+</header>
+
+<div class="hero">
+  <h1>Kost bersih, penghuni <em>betah</em>.<br>Kami yang urus.</h1>
+  <p>GoHelp melayani jasa bersih-bersih kost-kostan, kamar, dan rumah. Cepat, rapi, harga jelas.</p>
+  <a class="btn" href="#pesan">Pesan Sekarang</a>
+  <a class="btn alt" href="#layanan">Lihat Layanan</a>
+</div>
+
+<section id="layanan">
+  <h2>Layanan Kami</h2>
+  <p class="sub">Pilih sesuai kebutuhan. Harga di bawah adalah contoh, silakan sesuaikan.</p>
+  <div class="grid">
+    <div class="card"><div class="ic">🛏️</div><h3>Bersih Kamar Kost</h3><p>Sapu, pel, lap debu, rapikan kasur, bersihkan kamar mandi dalam.</p><div class="price">Mulai Rp 50.000</div></div>
+    <div class="card"><div class="ic">🏠</div><h3>Bersih Satu Gedung Kost</h3><p>Kamar, lorong, tangga, area jemur, dan dapur bersama.</p><div class="price">Mulai Rp 300.000</div></div>
+    <div class="card"><div class="ic">🧼</div><h3>Deep Cleaning</h3><p>Bersih mendalam: noda membandel, kerak kamar mandi, kaca, dan sudut sulit.</p><div class="price">Mulai Rp 150.000</div></div>
+    <div class="card"><div class="ic">📦</div><h3>Bersihkan Kost Kosong</h3><p>Siapkan kamar untuk penghuni baru setelah penghuni lama pindah.</p><div class="price">Mulai Rp 75.000</div></div>
+    <div class="card"><div class="ic">🛵</div><h3>Antar Jemput barang</h3><p>Antar jemput barang pribadi.</p><div class="price">Mulai Rp 8.000/kg</div></div>
+    <div class="card"><div class="ic">🧳</div><h3>Jasa Lainnya</h3><p>Angkut barang, tata ruangan, bantu pindahan, dan kebutuhan lain.</p><div class="price">Hubungi kami</div></div>
+  </div>
+</section>
+
+<section id="pesan">
+  <div class="cta">
+    <h3>Pesan Jasa GoHelp</h2>
+    <p>Isi data berikut, pesanan akan terkirim ke WhatsApp kami.</p>
+
+    <form id="f" onsubmit="return false">
+      <input id="website" name="website" tabindex="-1" autocomplete="off" class="hp-field">
+      <input id="nama" placeholder="Nama lengkap" required>
+      <input id="hp" type="tel" placeholder="No. HP / WhatsApp" required>
+
+      <select id="layanan-sel">
+        <option>Bersih Kamar Kost</option>
+        <option>Antar Jemput</option>
+        <option>Bersih Satu Gedung Kost</option>
+        <option>Deep Cleaning</option>
+        <option>Bersih Kost Kosong</option>
+        <option>Antar Barang</option>
+        <option>Jasa Lainnya</option>
+      </select>
+
+      <textarea id="alamat" rows="2" placeholder="Alamat lengkap kost" required></textarea>
+
+      <div class="row">
+        <div>
+          <label for="tanggal">Tanggal</label>
+          <input id="tanggal" type="date" required>
+        </div>
+        <div>
+          <label for="jam">Jam</label>
+          <input id="jam" type="time" value="09:00">
+        </div>
+      </div>
+
+      <input id="jumlah" type="number" min="1" placeholder="Jumlah kamar (opsional)">
+      <textarea id="cat" rows="2" placeholder="Catatan tambahan (opsional)"></textarea>
+
+      <button type="button" id="btn-kirim" class="btn" onclick="kirim()">Kirim Pesanan</button>
+<div id="hasil" class="hasil" hidden></div>
+    </form>
+  </div>
+</section>
