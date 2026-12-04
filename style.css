@@ -89,3 +89,13 @@ nav a {
   nav{width:100%;text-align:center}
   nav a{font-size:1.15rem;margin:0 12px}
 }
+form{
+  display:grid;
+  gap:16px;
+  max-width:100%;
+  margin:0 auto;
+  text-align:left;
+}
+.row{gap:14px}
+label{margin-bottom:6px}
+.cta form .btn{margin-top:8px;width:100%}
