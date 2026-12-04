@@ -28,10 +28,18 @@ h2{font-size:1.7rem;margin-bottom:8px}.sub{color:var(--muted);margin-bottom:26px
 .card .ic{font-size:1.8rem}.card h3{margin:8px 0 4px;font-size:1.1rem}.card p{color:var(--muted);font-size:.95rem}
 .price{color:var(--brand);font-weight:700;margin-top:10px}
 .steps .n{width:34px;height:34px;border-radius:50%;background:var(--accent);color:#3a2600;font-weight:800;display:grid;place-items:center;margin-bottom:8px}
-.cta{background:var(--brand);color:#fff;border-radius:22px;padding:40px 24px;text-align:center}
+.cta{
+  background:var(--brand);
+  color:#fff;
+  border-radius:22px;
+  padding:28px 20px;
+  text-align:center;
+  max-width:520px;
+  margin:0 auto;
+}
 .cta p{opacity:.9;margin:8px 0 20px}
 .cta .btn{background:#fff;color:var(--brand-d)}
-form{display:grid;gap:10px;max-width:420px;margin:0 auto;text-align:left}
+input,select,textarea{padding:9px 12px;font-size:.95rem}
 input,select,textarea{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);color:var(--text);font:inherit}
 footer{text-align:center;color:var(--muted);font-size:.9rem;padding:30px 0}
 @media (max-width:600px){
